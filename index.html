@@ -1307,13 +1307,270 @@
     .nav-theme { display: inline-block; padding: 12px 6px; margin: -12px -6px; }
     .nav-theme::before { content: "☀ Light"; }
     :root[data-theme="light"] .nav-theme::before { content: "☾ Dark"; }
+
+    /* =====================================================================
+       Polish & motion layer (Dec 2026)
+       Everything below is additive. Reveal-on-scroll only hides content when
+       JS has added .js-motion to <html>, so the page still reads without JS.
+       ===================================================================== */
+    :root {
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --glow-bronze: rgba(201, 154, 75, 0.22);
+      --glow-navy: rgba(127, 166, 204, 0.16);
+      --grain-opacity: .05;
+    }
+    :root[data-theme="light"] {
+      --glow-bronze: rgba(168, 122, 53, 0.16);
+      --glow-navy: rgba(42, 74, 106, 0.10);
+      --grain-opacity: .035;
+    }
+    ::selection { background: var(--accent-bronze); color: var(--on-ink); }
+
+    /* Film grain over the whole page: adds depth to the flat black */
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9000;
+      opacity: var(--grain-opacity); mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 2000;
+      transform-origin: 0 50%; transform: scaleX(var(--progress, 0));
+      background: linear-gradient(90deg, var(--accent-bronze-dark), var(--accent-bronze), var(--accent-navy));
+      pointer-events: none;
+    }
+
+    /* Header: tighter and shadowed once you scroll */
+    header .nav-inner { transition: height .35s var(--ease-out); }
+    header.is-scrolled { box-shadow: 0 10px 30px -12px rgba(0,0,0,.55); }
+    :root[data-theme="light"] header.is-scrolled { box-shadow: 0 10px 30px -14px rgba(0,0,0,.18); }
+    @media (min-width: 901px) { header.is-scrolled .nav-inner { height: 60px; } }
+    .brand-mark span { transition: letter-spacing .5s var(--ease-out), color .3s ease; }
+    .brand-mark:hover span { letter-spacing: .2em; color: var(--accent-bronze); }
+
+    /* Nav links: underline that draws from the centre; current section stays lit */
+    .nav-links a::after {
+      content: ""; position: absolute; left: 50%; right: 50%; bottom: 4px; height: 1px;
+      background: var(--accent-bronze); transition: left .35s var(--ease-out), right .35s var(--ease-out);
+    }
+    .nav-links a:hover::after, .nav-links a.is-active::after { left: 2px; right: 2px; }
+    .nav-links a.is-active { color: var(--ink-primary); }
+
+    /* ---- Hero ---- */
+    .hero { position: relative; overflow: hidden; isolation: isolate; padding-top: 130px; padding-bottom: 110px; }
+    .hero-aura { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+    .hero-aura::before {
+      /* faint grid that fades out toward the edges */
+      content: ""; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border-subtle) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+      background-size: 64px 64px; opacity: .45;
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%);
+              mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%);
+    }
+    .hero-aura span {
+      position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform;
+    }
+    .hero-aura span:nth-child(1) { width: 520px; height: 520px; left: 8%; top: -12%; background: var(--glow-bronze); animation: drift-a 18s ease-in-out infinite alternate; }
+    .hero-aura span:nth-child(2) { width: 460px; height: 460px; right: 4%; top: 20%; background: var(--glow-navy); animation: drift-b 22s ease-in-out infinite alternate; }
+    .hero-aura span:nth-child(3) { width: 300px; height: 300px; left: 42%; bottom: -18%; background: var(--glow-bronze); opacity: .7; animation: drift-c 16s ease-in-out infinite alternate; }
+    @keyframes drift-a { to { transform: translate(120px, 80px) scale(1.15); } }
+    @keyframes drift-b { to { transform: translate(-140px, 40px) scale(.9); } }
+    @keyframes drift-c { to { transform: translate(-80px, -70px) scale(1.2); } }
+    .hero .container { position: relative; }
+
+    /* Live dot pulses */
+    .status-badge { backdrop-filter: blur(6px); background: color-mix(in srgb, var(--bg-surface) 75%, transparent); }
+    .status-badge span.indicator { position: relative; }
+    .status-badge span.indicator::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent-green);
+      animation: ping 2.2s var(--ease-out) infinite;
+    }
+    @keyframes ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(3.2); opacity: 0; } }
+
+    /* Headline: the bronze ampersand gets a slow shimmer */
+    .hero-h1 span.editorial-italic {
+      background: linear-gradient(110deg, var(--accent-bronze-dark) 20%, #F3D9A4 45%, var(--accent-bronze) 55%, var(--accent-bronze-dark) 80%);
+      background-size: 250% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: shimmer 6s ease-in-out infinite;
+    }
+    :root[data-theme="light"] .hero-h1 span.editorial-italic {
+      background-image: linear-gradient(110deg, var(--accent-bronze-dark) 20%, #D9A955 45%, var(--accent-bronze) 55%, var(--accent-bronze-dark) 80%);
+    }
+    @keyframes shimmer { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+
+    /* Hero entrance: each line rises in turn */
+    .js-motion .hero .container > * { opacity: 0; transform: translateY(22px); filter: blur(6px); }
+    .js-motion.is-loaded .hero .container > * {
+      opacity: 1; transform: none; filter: none;
+      transition: opacity .9s var(--ease-out), transform .9s var(--ease-out), filter .9s var(--ease-out);
+    }
+    .js-motion.is-loaded .hero .container > *:nth-child(1) { transition-delay: .05s; }
+    .js-motion.is-loaded .hero .container > *:nth-child(2) { transition-delay: .15s; }
+    .js-motion.is-loaded .hero .container > *:nth-child(3) { transition-delay: .3s; }
+    .js-motion.is-loaded .hero .container > *:nth-child(4) { transition-delay: .42s; }
+    .js-motion.is-loaded .hero .container > *:nth-child(5) { transition-delay: .54s; }
+    .js-motion.is-loaded .hero .container > *:nth-child(6) { transition-delay: .66s; }
+
+    /* Proof chips: glassy, lift on hover */
+    .proof-item {
+      background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+      backdrop-filter: blur(8px);
+    }
+    .proof-item:hover { transform: translateY(-3px); border-color: var(--accent-bronze); box-shadow: 0 10px 28px -10px var(--glow-bronze); }
+    .proof-item strong { color: var(--accent-bronze); }
+    :root[data-theme="light"] .proof-item strong { color: var(--accent-bronze-dark); }
+
+    /* ---- Buttons & chips: a light sweep on hover ---- */
+    .link-chip, .btn, .contact-action-btn, .belt-link { position: relative; overflow: hidden; isolation: isolate; }
+    .link-chip::before, .btn::before, .contact-action-btn::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: -1;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent);
+      transform: skewX(-20deg); transition: left .7s var(--ease-out);
+    }
+    .link-chip:hover::before, .btn:hover::before, .contact-action-btn:hover::before { left: 130%; }
+    .link-chip { border: 1px solid var(--border-subtle); }
+    .link-chip:hover { transform: translateY(-2px); box-shadow: 0 8px 22px -10px var(--glow-bronze); }
+    .hero .link-chip:first-child { background: var(--accent-bronze); color: var(--on-ink); border-color: var(--accent-bronze); }
+    .hero .link-chip:first-child:hover { background: var(--ink-primary); border-color: var(--ink-primary); }
+    :root[data-theme="light"] .hero .link-chip:first-child { background: var(--accent-bronze-dark); color: #FFFFFF; border-color: var(--accent-bronze-dark); }
+    :root[data-theme="light"] .hero .link-chip:first-child:hover { background: var(--ink-primary); color: var(--on-ink); }
+    .contact-action-btn.featured { box-shadow: 0 12px 30px -14px var(--accent-bronze); }
+
+    /* ---- Section headers: eyebrow line + title rule draw in ---- */
+    .section-eyebrow { display: inline-flex; align-items: center; gap: 10px; }
+    .section-header .section-eyebrow::before, .section-header .section-eyebrow::after {
+      content: ""; width: 28px; height: 1px; background: var(--accent-bronze-dark); opacity: .7;
+    }
+    .section-header .section-title { position: relative; padding-bottom: 18px; }
+    .section-header .section-title::after {
+      content: ""; position: absolute; left: 50%; bottom: 0; width: 56px; height: 2px; margin-left: -28px;
+      background: linear-gradient(90deg, transparent, var(--accent-bronze), transparent);
+      transform: scaleX(0); transition: transform 1s var(--ease-out) .25s;
+    }
+    .section-header.is-visible .section-title::after, html:not(.js-motion) .section-header .section-title::after { transform: scaleX(1); }
+    .section-wrap { position: relative; }
+    .section-wrap::before {
+      /* bronze glint where each section starts */
+      content: ""; position: absolute; top: -1px; left: 50%; width: min(420px, 60%); height: 1px; transform: translateX(-50%);
+      background: linear-gradient(90deg, transparent, var(--accent-bronze), transparent); opacity: .55;
+    }
+
+    /* ---- Cards: cursor-following glow and bronze edge on hover ---- */
+    .work-item, .profile-card, .tool-column-card, .quote-card, .cred-item, .cert-card, .awards, .contact-card, .pillar-card {
+      position: relative; isolation: isolate;
+      transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out), border-color .3s ease, background-color .25s ease;
+    }
+    .work-item::before, .profile-card::before, .tool-column-card::before, .quote-card::before, .cred-item::before, .cert-card::before, .awards::before, .contact-card::before, .pillar-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), var(--glow-bronze), transparent 45%);
+      opacity: 0; transition: opacity .4s ease;
+    }
+    .work-item:hover::before, .profile-card:hover::before, .tool-column-card:hover::before, .quote-card:hover::before, .cred-item:hover::before, .cert-card:hover::before, .awards:hover::before, .contact-card:hover::before, .pillar-card:hover::before { opacity: 1; }
+    .work-item:hover, .tool-column-card:hover, .quote-card:hover, .cred-item:hover, .pillar-card:hover {
+      transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent-bronze) 55%, var(--border-strong));
+      box-shadow: 0 18px 40px -18px rgba(0,0,0,.7), 0 0 0 1px color-mix(in srgb, var(--accent-bronze) 18%, transparent);
+    }
+    :root[data-theme="light"] .work-item:hover, :root[data-theme="light"] .tool-column-card:hover, :root[data-theme="light"] .quote-card:hover, :root[data-theme="light"] .cred-item:hover, :root[data-theme="light"] .pillar-card:hover {
+      box-shadow: 0 18px 40px -20px rgba(0,0,0,.25);
+    }
+    .work-item .work-title { transition: color .3s ease; }
+    .work-item:hover .work-title { color: var(--accent-bronze); }
+    :root[data-theme="light"] .work-item:hover .work-title { color: var(--accent-bronze-dark); }
+    .pillar-card h4 svg { color: var(--accent-bronze); transition: transform .5s var(--ease-out); }
+    .pillar-card:hover h4 svg { transform: rotate(-8deg) scale(1.15); }
+
+    /* Tool rows slide a touch on hover */
+    .tool-row { transition: transform .3s var(--ease-out), border-color .3s ease, background-color .3s ease; }
+    .tool-row:hover { transform: translateX(4px); border-color: var(--accent-bronze-dark); }
+
+    /* Quotes: oversized opening mark */
+    .quote-card blockquote { position: relative; }
+    .quote-card blockquote::before {
+      content: "\201C"; position: absolute; top: -34px; left: -6px; font: 700 84px/1 var(--font-serif);
+      color: var(--accent-bronze); opacity: .25; pointer-events: none;
+    }
+
+    /* DMADV steps light up one by one when the card scrolls in */
+    .dm-letter { transition: transform .5s var(--ease-out), box-shadow .5s ease; }
+    .dmadv li { transition: transform .35s var(--ease-out), border-color .3s ease; }
+    .dmadv li:hover { transform: translateX(6px); border-color: var(--accent-bronze-dark); }
+    .dmadv li:hover .dm-letter { transform: scale(1.1) rotate(-6deg); box-shadow: 0 0 0 6px var(--glow-bronze); }
+
+    /* Award tiles */
+    .award-tiles li { transition: transform .35s var(--ease-out), box-shadow .35s ease; }
+    .award-tiles li:hover { transform: translateY(-4px); box-shadow: 0 12px 26px -14px var(--accent-bronze); }
+
+    /* Media: gentle zoom inside its frame */
+    .video-box video, .design-shot img { transition: transform .8s var(--ease-out); }
+    .video-box:hover video { transform: scale(1.04); }
+    .design-shot { overflow: hidden; border-radius: 8px; }
+    .design-shot:hover img { transform: scale(1.025); }
+
+    /* Contact: soft bronze halo behind the card */
+    #contact .contact-card { overflow: hidden; }
+    #contact .contact-card::after {
+      content: ""; position: absolute; width: 380px; height: 380px; left: 50%; top: -220px; margin-left: -190px; z-index: -2;
+      background: radial-gradient(circle, var(--glow-bronze), transparent 65%); animation: breathe 7s ease-in-out infinite;
+    }
+    @keyframes breathe { 50% { transform: scale(1.25); opacity: .6; } }
+
+    /* Modal: fade and rise instead of popping */
+    .modal-backdrop.open { animation: fade-in .3s ease both; }
+    .modal-backdrop.open .modal-window { animation: rise-in .5s var(--ease-out) both; }
+    @keyframes fade-in { from { opacity: 0; } }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+
+    /* ---- Scroll reveal ---- */
+    .js-motion [data-reveal] {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity .9s var(--ease-out), transform .9s var(--ease-out);
+      transition-delay: var(--d, 0s);
+    }
+    .js-motion [data-reveal].is-visible { opacity: 1; transform: none; }
+    /* once revealed, hand transform back to the hover rules */
+    .js-motion [data-reveal].reveal-done { transition-delay: 0s; transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out), border-color .3s ease, background-color .25s ease; }
+
+    /* Back to top */
+    .to-top {
+      position: fixed; right: 22px; bottom: 22px; z-index: 1500; width: 46px; height: 46px; border-radius: 50%;
+      border: 1px solid var(--border-strong); background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+      backdrop-filter: blur(10px); color: var(--ink-primary); cursor: pointer; display: grid; place-items: center;
+      opacity: 0; transform: translateY(16px) scale(.9); pointer-events: none;
+      transition: opacity .4s var(--ease-out), transform .4s var(--ease-out), border-color .3s ease, background-color .3s ease;
+    }
+    .to-top.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+    .to-top:hover { border-color: var(--accent-bronze); background: var(--accent-bronze); color: var(--on-ink); }
+    .to-top:focus-visible { outline: 2px solid var(--accent-bronze); outline-offset: 3px; }
+
+    @media (max-width: 640px) {
+      .hero-aura span { filter: blur(50px); }
+      .hero-aura span:nth-child(1) { width: 300px; height: 300px; }
+      .hero-aura span:nth-child(2) { width: 260px; height: 260px; }
+      .hero-aura::before { background-size: 44px 44px; }
+      .section-header .section-eyebrow::before, .section-header .section-eyebrow::after { width: 16px; }
+      .to-top { right: 14px; bottom: 14px; width: 42px; height: 42px; }
+    }
+
+    /* Respect reduced motion: keep the polish, drop the movement */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+      .js-motion [data-reveal], .js-motion .hero .container > * { opacity: 1 !important; transform: none !important; filter: none !important; }
+    }
+    @media print { .scroll-progress, .to-top, .hero-aura, body::after { display: none !important; } }
   </style>
   <script>
+    // Motion layer: hide reveal targets only when JS runs and the visitor allows motion
+    (function(){ if ('IntersectionObserver' in window && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('js-motion'); })();
     (function(){ try { var t = localStorage.getItem('theme'); if (!t) t = 'dark'; document.documentElement.setAttribute('data-theme', t); } catch(e){ document.documentElement.setAttribute('data-theme','dark'); } })();
   </script>
 </head>
 <body>
   <a class="skip-link" href="#about">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
 
   <!-- Navigation -->
   <header>
@@ -1338,6 +1595,7 @@
 
   <!-- Hero Section -->
   <section class="hero" id="hero">
+    <div class="hero-aura" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="container">
       <div class="status-badge">
         <span class="indicator"></span> Open to remote roles · PHT (UTC+8)
@@ -2077,6 +2335,121 @@
       function flip(e){ if(e) e.preventDefault(); apply(root.getAttribute('data-theme')==='light'?'dark':'light'); }
       if(b) b.addEventListener('click', flip);
       apply(root.getAttribute('data-theme')||'dark');
+    })();
+  </script>
+  <button type="button" class="to-top" id="toTop" aria-label="Back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+  </button>
+  <script>
+    // Polish & motion: entrance, scroll reveal, progress bar, active nav, card glow, count-up
+    (function(){
+      var root = document.documentElement;
+      var motion = root.classList.contains('js-motion');
+
+      // 1. Hero entrance (two frames so the start state paints first)
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.add('is-loaded'); }); });
+
+      // 2. Scroll reveal with a stagger inside each group
+      var groups = [
+        '.section-header', '.about-layout > *', '.about-pillars > .pillar-card', '.cert-card', '.cred-grid > *',
+        '.works-grid > *', '.awards', '.quotes > *', '.quotes-note', '.tools-grid > *', '.contact-card', '.belt-list > li', '.dmadv > li'
+      ];
+      var targets = [];
+      groups.forEach(function(sel){
+        var parents = new Map();
+        document.querySelectorAll(sel).forEach(function(el){
+          if (el.hasAttribute('data-reveal')) return;
+          var p = el.parentElement, i = parents.get(p) || 0;
+          parents.set(p, i + 1);
+          el.setAttribute('data-reveal', '');
+          el.style.setProperty('--d', Math.min(i, 6) * 0.08 + 's');
+          targets.push(el);
+        });
+      });
+      if (motion) {
+        var io = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if (!e.isIntersecting) return;
+            var el = e.target;
+            el.classList.add('is-visible');
+            io.unobserve(el);
+            setTimeout(function(){ el.classList.add('reveal-done'); }, 1400);
+          });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        targets.forEach(function(el){ io.observe(el); });
+      } else {
+        targets.forEach(function(el){ el.classList.add('is-visible', 'reveal-done'); });
+      }
+
+      // 3. Progress bar, header state, back-to-top
+      var bar = document.querySelector('.scroll-progress');
+      var header = document.querySelector('header');
+      var toTop = document.getElementById('toTop');
+      var ticking = false;
+      function onScroll(){
+        var y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+        if (bar) bar.style.setProperty('--progress', h > 0 ? (y / h).toFixed(4) : 0);
+        if (header) header.classList.toggle('is-scrolled', y > 12);
+        if (toTop) toTop.classList.toggle('is-shown', y > window.innerHeight * 0.9);
+        // a jump (nav link, Home/End) can skip past items: reveal anything already above the fold
+        if (motion) targets = targets.filter(function(el){
+          if (el.classList.contains('is-visible')) return false;
+          if (el.getBoundingClientRect().top < window.innerHeight) { el.classList.add('is-visible'); setTimeout(function(){ el.classList.add('reveal-done'); }, 1400); return false; }
+          return true;
+        });
+        ticking = false;
+      }
+      window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+      onScroll();
+      if (toTop) toTop.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: motion ? 'smooth' : 'auto' }); });
+
+      // 4. Highlight the nav link for the section in view
+      var links = {};
+      document.querySelectorAll('.nav-links a[href^="#"]').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
+      if ('IntersectionObserver' in window) {
+        var navIo = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if (!e.isIntersecting) return;
+            Object.keys(links).forEach(function(k){ links[k].classList.toggle('is-active', k === e.target.id); });
+          });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        document.querySelectorAll('section[id]').forEach(function(s){ navIo.observe(s); });
+      }
+
+      // 5. Cursor-following glow on cards (pointer devices only)
+      if (window.matchMedia && matchMedia('(hover: hover)').matches) {
+        var glowSel = '.work-item, .profile-card, .tool-column-card, .quote-card, .cred-item, .cert-card, .awards, .contact-card, .pillar-card';
+        document.addEventListener('pointermove', function(ev){
+          var card = ev.target.closest && ev.target.closest(glowSel);
+          if (!card) return;
+          var r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+          card.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+        }, { passive: true });
+      }
+
+      // 6. Count up the plain numbers ("97%", "3×") when they come into view
+      if (motion) {
+        var nums = Array.prototype.filter.call(document.querySelectorAll('.proof-item strong, .awards-big'), function(el){
+          return /^\s*\d+(\.\d+)?\s*(%|×)\s*$/.test(el.textContent);
+        });
+        var numIo = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if (!e.isIntersecting) return;
+            numIo.unobserve(e.target);
+            var el = e.target, m = el.textContent.trim().match(/^(\d+(?:\.\d+)?)(.*)$/);
+            var end = parseFloat(m[1]), suffix = m[2], start = null, dur = 1400;
+            function step(t){
+              if (start === null) start = t;
+              var p = Math.min((t - start) / dur, 1), eased = 1 - Math.pow(1 - p, 3);
+              el.textContent = Math.round(end * eased) + suffix;
+              if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+          });
+        }, { threshold: 0.6 });
+        nums.forEach(function(el){ numIo.observe(el); });
+      }
     })();
   </script>
 </body>
