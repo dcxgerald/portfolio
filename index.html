@@ -2348,6 +2348,7 @@
 
       // 1. Hero entrance (two frames so the start state paints first)
       requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.add('is-loaded'); }); });
+      setTimeout(function(){ root.classList.add('is-loaded'); }, 120); // backup if frames are paused (background tab)
 
       // 2. Scroll reveal with a stagger inside each group
       var groups = [
